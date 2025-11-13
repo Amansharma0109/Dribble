@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>To-Do List App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 2rem;
+      background: #f9f9f9;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    #todo-container {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input[type="text"] {
+      width: 70%;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      margin-left: 5px;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+      margin-top: 1rem;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      background: #f1f1f1;
+      margin-bottom: 8px;
+      border-radius: 5px;
+    }
+
+    .delete-btn {
+      background: crimson;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div id="todo-container">
+    <h1>To-Do List</h1>
+    <input type="text" id="taskInput" placeholder="Enter a task..." />
+    <button onclick="addTask()">Add</button>
+    <ul id="taskList"></ul>
+  </div>
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+  
+    // Load tasks from localStorage
+    window.onload = () => {
+      const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+      tasks.forEach(task => renderTask(task));
+    };
+  
+    function addTask() {
+      const taskText = taskInput.value.trim();
+      if (taskText === '') return alert('Please enter a task.');
+  
+      const task = {
+        id: Date.now(),
+        text: taskText,
+        time: new Date().toLocaleString(),
+        completed: false
+      };
+  
+      renderTask(task);
+      saveTask(task);
+      taskInput.value = '';
+    }
+  
+    function renderTask(task) {
+      const li = document.createElement('li');
+      li.setAttribute('data-id', task.id);
+  
+      const span = document.createElement('span');
+      span.innerHTML = `<strong>${task.text}</strong><br><small>${task.time}</small>`;
+  
+      const statusCheckbox = document.createElement('input');
+      statusCheckbox.type = 'checkbox';
+      statusCheckbox.checked = task.completed;
+      statusCheckbox.onchange = () => toggleStatus(task.id, statusCheckbox.checked);
+  
+      const statusLabel = document.createElement('span');
+      statusLabel.textContent = task.completed ? ' ✅ Completed' : ' ⏳ Pending';
+      statusLabel.style.marginLeft = '10px';
+  
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.className = 'delete-btn';
+      deleteBtn.onclick = () => deleteTask(task.id);
+  
+      const statusContainer = document.createElement('div');
+      statusContainer.appendChild(statusCheckbox);
+      statusContainer.appendChild(statusLabel);
+  
+      li.appendChild(span);
+      li.appendChild(statusContainer);
+      li.appendChild(deleteBtn);
+      taskList.appendChild(li);
+    }
+  
+    function toggleStatus(id, isCompleted) {
+      const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+      const updatedTasks = tasks.map(task => {
+        if (task.id === id) task.completed = isCompleted;
+        return task;
+      });
+      localStorage.setItem('tasks', JSON.stringify(updatedTasks));
+  
+      // Refresh UI
+      taskList.innerHTML = '';
+      updatedTasks.forEach(renderTask);
+    }
+  
+    function deleteTask(id) {
+      const li = document.querySelector(`[data-id='${id}']`);
+      if (li) li.remove();
+  
+      let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+      tasks = tasks.filter(task => task.id !== id);
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+  
+    function saveTask(task) {
+      const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+      tasks.push(task);
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+  </script>
+  
